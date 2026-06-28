@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Prediction System | Professional Weather Dashboard</title>
+    <meta name="description" content="Professional weather prediction system with real-time weather data, forecasting, and trend analysis.">
+    <link rel="icon" type="image/svg+xml" href="/static/icons/favicon.svg">
+    <link rel="stylesheet" href="/static/css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M12 2L14.09 8.26L21 9.27L16 14.14L17.18 21.02L12 17.77L6.82 21.02L8 14.14L3 9.27L9.91 8.26L12 2Z" fill="url(#gradient1)"/>
+                        <defs>
+                            <linearGradient id="gradient1" x1="3" y1="2" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#3B82F6"/>
+                                <stop offset="1" stop-color="#10B981"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="logo-text">WeatherFlow</span>
+                </div>
+                <button class="sidebar-toggle" id="sidebarToggle" aria-label="Toggle Sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul class="nav-list">
+                    <li class="nav-item active">
+                        <a href="#" class="nav-link" data-section="dashboard">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7" rx="1"/>
+                                <rect x="14" y="3" width="7" height="7" rx="1"/>
+                                <rect x="3" y="14" width="7" height="7" rx="1"/>
+                                <rect x="14" y="14" width="7" height="7" rx="1"/>
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-section="forecast">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v2m0 16v2M4 12H2m4.93-7.07L5.5 3.5m12.57 1.43l1.43-1.43M4 12a8 8 0 018-8m0 16a8 8 0 01-8-8m12-5.64a8 8 0 010 11.28M12 6a6 6 0 010 12"/>
+                            </svg>
+                            <span>5-Day Forecast</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-section="predictions">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                            </svg>
+                            <span>Predictions</span>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link" data-section="charts">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 20V10M12 20V4M6 20v-6"/>
+                            </svg>
+                            <span>Charts</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-section-title">Favorites</h3>
+                <ul class="favorites-list" id="favoritesList">
+                    <!-- Favorites will be dynamically loaded -->
+                </ul>
+            </div>
+
+            <div class="sidebar-section">
+                <h3 class="sidebar-section-title">Recent Searches</h3>
+                <ul class="history-list" id="historyList">
+                    <!-- History will be dynamically loaded -->
+                </ul>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="theme-toggle" id="themeToggle" aria-label="Toggle Theme">
+                    <div class="theme-toggle-track">
+                        <div class="theme-toggle-thumb">
+                            <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="5"/>
+                                <path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                            </svg>
+                            <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <span class="theme-toggle-label">Dark Mode</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <button class="menu-button" id="menuButton" aria-label="Open Menu">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M4 6h16M4 12h16M4 18h16"/>
+                        </svg>
+                    </button>
+                    <div class="header-title">
+                        <h1>Weather Dashboard</h1>
+                        <p class="header-subtitle" id="currentDate">{{ current_date }}</p>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <div class="search-container">
+                        <form class="search-form" id="searchForm">
+                            <div class="search-input-wrapper">
+                                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="11" cy="11" r="8"/>
+                                    <path d="M21 21l-4.35-4.35"/>
+                                </svg>
+                                <input type="text" class="search-input" id="searchInput" placeholder="Search city or ZIP code..." autocomplete="off">
+                                <button type="submit" class="search-button">Search</button>
+                            </div>
+                        </form>
+                        <div class="search-suggestions" id="searchSuggestions"></div>
+                    </div>
+                    <button class="location-button" id="locationButton" aria-label="Use Current Location">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+                            <circle cx="12" cy="10" r="3"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Error Alert -->
+            <div class="error-alert" id="errorAlert" role="alert">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 8v4m0 4h.01"/>
+                </svg>
+                <span class="error-message" id="errorMessage"></span>
+                <button class="error-close" id="errorClose" aria-label="Close alert">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Dashboard Content -->
+            <div class="dashboard-content">
+                <!-- Loading State -->
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="loading-spinner"></div>
+                    <p class="loading-text">Fetching weather data...</p>
+                </div>
+
+                <!-- Current Weather Card -->
+                <section class="current-weather-section">
+                    <div class="current-weather-card glass-card">
+                        <div class="current-weather-main">
+                            <div class="weather-location">
+                                <h2 class="city-name" id="cityName">--</h2>
+                                <span class="country-flag" id="countryFlag">--</span>
+                            </div>
+                            <div class="weather-datetime">
+                                <span class="current-date" id="displayDate">--</span>
+                                <span class="current-time" id="displayTime">--</span>
+                            </div>
+
+                            <div class="weather-primary">
+                                <div class="temperature-display">
+                                    <img class="weather-icon-large" id="weatherIconLarge" src="" alt="Weather icon">
+                                    <div class="temperature-value">
+                                        <span class="temp-value" id="tempValue">--</span>
+                                        <span class="temp-unit">C</span>
+                                    </div>
+                                    <p class="feels-like">Feels like <span id="feelsLike">--</span>C</p>
+                                </div>
+
+                                <div class="weather-description">
+                                    <p class="weather-main" id="weatherMain">--</p>
+                                    <p class="weather-desc" id="weatherDesc">--</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="weather-actions">
+                            <button class="action-button favorite-button" id="favoriteButton" aria-label="Add to Favorites">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+                                </svg>
+                            </button>
+                        </div>
+
+                        <div class="weather-secondary">
+                            <div class="weather-secondary-left">
+                                <div class="sun-times">
+                                    <div class="sun-item">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M17 18a5 5 0 00-10 0"/>
+                                            <path d="M12 2v7"/>
+                                            <path d="M4.22 10.22L5.64 11.64"/>
+                                            <path d="M1 18h2"/>
+                                            <path d="M21 18h2"/>
+                                            <path d="M18.36 11.64l1.42-1.42"/>
+                                        </svg>
+                                        <div>
+                                            <span class="sun-label">Sunrise</span>
+                                            <span class="sun-value" id="sunriseTime">--:--</span>
+                                        </div>
+                                    </div>
+                                    <div class="sun-item">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M17 18a5 5 0 00-10 0"/>
+                                            <path d="M12 9V2"/>
+                                            <path d="M4.22 10.22L5.64 11.64"/>
+                                            <path d="M1 18h2"/>
+                                            <path d="M21 18h2"/>
+                                            <path d="M18.36 11.64l1.42-1.42"/>
+                                        </svg>
+                                        <div>
+                                            <span class="sun-label">Sunset</span>
+                                            <span class="sun-value" id="sunsetTime">--:--</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="coordinates">
+                                <span class="coord-value"><span id="latitude">--</span>N</span>
+                                <span class="coord-value"><span id="longitude">--</span>E</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Stats Cards -->
+                <section class="stats-section">
+                    <div class="stats-grid">
+                        <!-- Humidity Card -->
+                        <div class="stat-card glass-card animated-card" data-delay="0">
+                            <div class="stat-card-header">
+                                <div class="stat-icon humidity-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/>
+                                    </svg>
+                                </div>
+                                <span class="stat-label">Humidity</span>
+                            </div>
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="humidityValue">--</span>
+                                <span class="stat-unit">%</span>
+                            </div>
+                            <div class="stat-prediction">
+                                <span class="prediction-label">Predicted:</span>
+                                <span class="prediction-value" id="humidityPredicted">--%</span>
+                            </div>
+                            <div class="stat-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="humidityProgress" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Wind Speed Card -->
+                        <div class="stat-card glass-card animated-card" data-delay="1">
+                            <div class="stat-card-header">
+                                <div class="stat-icon wind-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2"/>
+                                    </svg>
+                                </div>
+                                <span class="stat-label">Wind Speed</span>
+                            </div>
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="windValue">--</span>
+                                <span class="stat-unit">km/h</span>
+                            </div>
+                            <div class="stat-prediction">
+                                <span class="prediction-label">Direction:</span>
+                                <span class="prediction-value" id="windDirection">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Pressure Card -->
+                        <div class="stat-card glass-card animated-card" data-delay="2">
+                            <div class="stat-card-header">
+                                <div class="stat-icon pressure-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="10"/>
+                                        <path d="M12 6v6l4 2"/>
+                                    </svg>
+                                </div>
+                                <span class="stat-label">Pressure</span>
+                            </div>
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="pressureValue">--</span>
+                                <span class="stat-unit">hPa</span>
+                            </div>
+                            <div class="stat-prediction">
+                                <span class="prediction-label">Trend:</span>
+                                <span class="prediction-value" id="pressureTrend">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Visibility Card -->
+                        <div class="stat-card glass-card animated-card" data-delay="3">
+                            <div class="stat-card-header">
+                                <div class="stat-icon visibility-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                                        <circle cx="12" cy="12" r="3"/>
+                                    </svg>
+                                </div>
+                                <span class="stat-label">Visibility</span>
+                            </div>
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="visibilityValue">--</span>
+                                <span class="stat-unit">km</span>
+                            </div>
+                        </div>
+
+                        <!-- Cloud Card -->
+                        <div class="stat-card glass-card animated-card" data-delay="4">
+                            <div class="stat-card-header">
+                                <div class="stat-icon cloud-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M18 10h-1.26A8 8 0 109 20h9a5 5 0 000-10z"/>
+                                    </svg>
+                                </div>
+                                <span class="stat-label">Cloud Cover</span>
+                            </div>
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="cloudValue">--</span>
+                                <span class="stat-unit">%</span>
+                            </div>
+                            <div class="stat-progress">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="cloudProgress" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AQI Card -->
+                        <div class="stat-card glass-card animated-card" data-delay="5">
+                            <div class="stat-card-header">
+                                <div class="stat-icon aqi-icon">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M8 15h8M8 9h8M8 12h3"/>
+                                        <path d="M12 3v18m-9-9a9 9 0 1018 0 9 9 0 00-18 0z"/>
+                                    </svg>
+                                </div>
+                                <span class="stat-label">Air Quality</span>
+                            </div>
+                            <div class="stat-value-container">
+                                <span class="stat-value" id="aqiValue">--</span>
+                                <span class="stat-unit" id="aqiLevel">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Prediction Section -->
+                <section class="prediction-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+                            </svg>
+                            Weather Predictions
+                        </h3>
+                    </div>
+
+                    <div class="prediction-grid">
+                        <!-- Temperature Prediction -->
+                        <div class="prediction-card glass-card">
+                            <div class="prediction-header">
+                                <h4>Temperature Forecast</h4>
+                            </div>
+                            <div class="prediction-body">
+                                <div class="prediction-comparison">
+                                    <div class="prediction-item current">
+                                        <span class="prediction-item-label">Current</span>
+                                        <span class="prediction-item-value" id="tempCurrent">--</span>
+                                        <span class="prediction-item-unit">C</span>
+                                    </div>
+                                    <div class="prediction-arrow">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M5 12h14m-7-7l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+                                    <div class="prediction-item predicted">
+                                        <span class="prediction-item-label">Predicted</span>
+                                        <span class="prediction-item-value" id="tempPredicted">--</span>
+                                        <span class="prediction-item-unit">C</span>
+                                    </div>
+                                </div>
+                                <div class="prediction-trend">
+                                    <span class="trend-label">Trend:</span>
+                                    <span class="trend-value" id="tempTrend">--</span>
+                                </div>
+                                <div class="prediction-confidence">
+                                    <span class="confidence-label">Confidence</span>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" id="tempConfidence" style="width: 0%"></div>
+                                    </div>
+                                    <span class="confidence-value" id="tempConfidenceValue">--%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Humidity Prediction -->
+                        <div class="prediction-card glass-card">
+                            <div class="prediction-header">
+                                <h4>Humidity Forecast</h4>
+                            </div>
+                            <div class="prediction-body">
+                                <div class="prediction-comparison">
+                                    <div class="prediction-item current">
+                                        <span class="prediction-item-label">Current</span>
+                                        <span class="prediction-item-value" id="humidityCurrent">--</span>
+                                        <span class="prediction-item-unit">%</span>
+                                    </div>
+                                    <div class="prediction-arrow">
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M5 12h14m-7-7l7 7-7 7"/>
+                                        </svg>
+                                    </div>
+                                    <div class="prediction-item predicted">
+                                        <span class="prediction-item-label">Predicted</span>
+                                        <span class="prediction-item-value" id="humidityPredValue">--</span>
+                                        <span class="prediction-item-unit">%</span>
+                                    </div>
+                                </div>
+                                <div class="prediction-trend">
+                                    <span class="trend-label">Trend:</span>
+                                    <span class="trend-value" id="humidityTrend">--</span>
+                                </div>
+                                <div class="prediction-confidence">
+                                    <span class="confidence-label">Confidence</span>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" id="humidityConfidence" style="width: 0%"></div>
+                                    </div>
+                                    <span class="confidence-value" id="humidityConfidenceValue">--%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Weather Insights -->
+                <section class="insights-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 16v-4m0-4h.01"/>
+                            </svg>
+                            Weather Insights
+                        </h3>
+                    </div>
+                    <div class="insights-card glass-card">
+                        <ul class="insights-list" id="insightsList">
+                            <li class="insight-item">Loading insights...</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- 5-Day Forecast -->
+                <section class="forecast-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 2v2m0 16v2M4 12H2m4.93-7.07L5.5 3.5m12.57 1.43l1.43-1.43"/>
+                            </svg>
+                            5-Day Forecast
+                        </h3>
+                    </div>
+                    <div class="forecast-grid" id="forecastGrid">
+                        <!-- Forecast cards will be dynamically loaded -->
+                        <div class="forecast-card skeleton glass-card">
+                            <div class="skeleton-content">
+                                <div class="skeleton-image"></div>
+                                <div class="skeleton-text"></div>
+                                <div class="skeleton-text short"></div>
+                            </div>
+                        </div>
+                        <div class="forecast-card skeleton glass-card">
+                            <div class="skeleton-content">
+                                <div class="skeleton-image"></div>
+                                <div class="skeleton-text"></div>
+                                <div class="skeleton-text short"></div>
+                            </div>
+                        </div>
+                        <div class="forecast-card skeleton glass-card">
+                            <div class="skeleton-content">
+                                <div class="skeleton-image"></div>
+                                <div class="skeleton-text"></div>
+                                <div class="skeleton-text short"></div>
+                            </div>
+                        </div>
+                        <div class="forecast-card skeleton glass-card">
+                            <div class="skeleton-content">
+                                <div class="skeleton-image"></div>
+                                <div class="skeleton-text"></div>
+                                <div class="skeleton-text short"></div>
+                            </div>
+                        </div>
+                        <div class="forecast-card skeleton glass-card">
+                            <div class="skeleton-content">
+                                <div class="skeleton-image"></div>
+                                <div class="skeleton-text"></div>
+                                <div class="skeleton-text short"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Section -->
+                <section class="charts-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M18 20V10M12 20V4M6 20v-6"/>
+                            </svg>
+                            Weather Charts
+                        </h3>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-card glass-card">
+                            <h4 class="chart-title">Temperature Trend</h4>
+                            <div class="chart-container">
+                                <canvas id="temperatureChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card glass-card">
+                            <h4 class="chart-title">Humidity Trend</h4>
+                            <div class="chart-container">
+                                <canvas id="humidityChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card glass-card">
+                            <h4 class="chart-title">Pressure Trend</h4>
+                            <div class="chart-container">
+                                <canvas id="pressureChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card glass-card">
+                            <h4 class="chart-title">Wind Speed</h4>
+                            <div class="chart-container">
+                                <canvas id="windChart"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card glass-card chart-card-wide">
+                            <h4 class="chart-title">Current vs Predicted Temperature</h4>
+                            <div class="chart-container">
+                                <canvas id="comparisonChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Location Map Section -->
+                <section class="map-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/>
+                                <circle cx="12" cy="10" r="3"/>
+                            </svg>
+                            Location Map
+                        </h3>
+                        <div class="map-actions">
+                            <span class="map-coords" id="mapCoords">--</span>
+                        </div>
+                    </div>
+                    <div class="map-card glass-card">
+                        <div id="weatherMap" class="weather-map"></div>
+                    </div>
+                </section>
+
+                <!-- Export Section -->
+                <section class="export-section">
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                                <polyline points="7 10 12 15 17 10"/>
+                                <line x1="12" y1="15" x2="12" y2="3"/>
+                            </svg>
+                            Export Weather Data
+                        </h3>
+                    </div>
+                    <div class="export-grid">
+                        <button class="export-button glass-card" id="exportPDF" data-format="pdf">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="16" y1="13" x2="8" y2="13"/>
+                                <line x1="16" y1="17" x2="8" y2="17"/>
+                                <polyline points="10 9 9 9 8 9"/>
+                            </svg>
+                            <div class="export-info">
+                                <span class="export-title">Export as PDF</span>
+                                <span class="export-desc">Download weather report as PDF</span>
+                            </div>
+                        </button>
+                        <button class="export-button glass-card" id="exportCSV" data-format="csv">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
+                                <polyline points="14 2 14 8 20 8"/>
+                                <line x1="8" y1="12" x2="16" y2="12"/>
+                                <line x1="8" y1="16" x2="16" y2="16"/>
+                            </svg>
+                            <div class="export-info">
+                                <span class="export-title">Export as CSV</span>
+                                <span class="export-desc">Download forecast data as CSV</span>
+                            </div>
+                        </button>
+                        <button class="export-button glass-card" id="exportCharts" data-format="png">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                                <circle cx="8.5" cy="8.5" r="1.5"/>
+                                <polyline points="21 15 16 10 5 21"/>
+                            </svg>
+                            <div class="export-info">
+                                <span class="export-title">Export Charts as PNG</span>
+                                <span class="export-desc">Download all charts as images</span>
+                            </div>
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer -->
+            <footer class="footer">
+                <p>Weather Prediction System | Powered by OpenWeatherMap API</p>
+                <p class="footer-credits">Designed for professional portfolio demonstration</p>
+            </footer>
+        </main>
+    </div>
+
+    <!-- Modal for History/Favorites Management -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal glass-card" id="confirmModal">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Confirm Action</h3>
+                <button class="modal-close" id="modalClose" aria-label="Close modal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p id="modalMessage">Are you sure you want to proceed?</p>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-button secondary" id="modalCancel">Cancel</button>
+                <button class="modal-button primary" id="modalConfirm">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/export.js"></script>
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
